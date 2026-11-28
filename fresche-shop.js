@@ -37,16 +37,12 @@
     try { localStorage.setItem('fresche_currency', JSON.stringify(stored)); } catch (e) {}
     applyPrices();
   };
+  // Los precios de la tienda se muestran siempre en las dos monedas (COP grande, USD de referencia).
+  // El interruptor COP/USD solo recuerda el país de cobro; el servidor decide lo que se cobra.
   function applyPrices() {
-    var co = region === 'CO';
     document.querySelectorAll('.cur button').forEach(function (b) { b.classList.toggle('on', b.dataset.r === region); });
-    document.querySelectorAll('.p-unit').forEach(function (e) { e.textContent = co ? '$40.000 COP' : '$19.99 USD'; });
-    document.querySelectorAll('.p-alt').forEach(function (e) { e.textContent = co ? '$19.99 USD' : '$40.000 COP'; });
-    document.querySelectorAll('.p-from').forEach(function (e) { e.textContent = co ? '$40.000 COP' : '$19.99 USD'; });
-    document.querySelectorAll('.np[data-cop],.old[data-cop],.save[data-cop]').forEach(function (e) {
-      if (co) e.textContent = lang() === 'en' ? e.dataset.cop.replace('Antes', 'Before').replace('Ahorras', 'You save') : e.dataset.cop;
-      else e.textContent = lang() === 'en' ? e.dataset.usd : e.dataset.usd.replace('Before', 'Antes').replace('You save', 'Ahorras');
-    });
+    document.querySelectorAll('.p-unit, .p-from').forEach(function (e) { e.textContent = '$40.000 COP'; });
+    document.querySelectorAll('.p-alt').forEach(function (e) { e.textContent = '≈ $19.99 USD'; });
   }
 
   window.setLang = function (l) {
@@ -82,6 +78,8 @@
     var en = lang() === 'en';
     document.getElementById('ptitle').textContent = en ? cfg.en : cfg.name;
     document.getElementById('psub').textContent = en ? 'Choose ' + cfg.quantity + ' scents (you can repeat).' : 'Elige ' + cfg.quantity + ' aromas (puedes repetir).';
+    var pprice = document.getElementById('pprice');
+    if (pprice) pprice.innerHTML = fmtCOP(cfg.priceCOP) + ' <small>≈ $' + cfg.priceUSD.toFixed(2) + ' USD</small>';
     var box = document.getElementById('pchoices'); box.innerHTML = '';
     Object.keys(PRODUCTS).forEach(function (id) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pchoice'; b.dataset.id = id;

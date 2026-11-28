@@ -80,6 +80,11 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
 .qdel svg{width:16px;height:16px}
 .qdel:hover{color:var(--err);border-color:var(--err)}
 .qb:focus-visible,.qdel:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.amt{display:block;text-align:right;line-height:1.2;white-space:nowrap}
+.amt-alt{display:block;text-align:right;font-size:.75rem;color:var(--mut);font-weight:400;margin-top:2px;white-space:nowrap}
+.li-top span:last-child,.tot>div>span:last-child{text-align:right;flex:none;white-space:nowrap}
+.charge-note{font-size:.85rem;color:var(--mut);margin:8px 0 0;text-align:right;line-height:1.35}
+#tTotal .amt{font-size:1.15rem}
 </style>
 <meta property="og:image" content="https://fresche1.com/icon-512.png">
 </head>
@@ -96,6 +101,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
       <div><span><span data-es="Envío" data-en="Shipping">Envío</span></span><span id="tShip">—</span></div>
       <div id="rowFee" hidden><span><span data-es="Comisión Mercado Pago (5%)" data-en="Mercado Pago fee (5%)">Comisión Mercado Pago (5%)</span></span><span id="tFee">—</span></div>
       <div class="grand"><span>Total</span><span id="tTotal">—</span></div>
+      <p class="charge-note" id="chargeNote"></p>
     </div>
     <p class="note" id="shipNote"></p>
   </section>
@@ -225,6 +231,17 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
   const units = () => items().reduce((s, i) => s + (i.packType ? (PACKS[i.packType]?.u || 0) * i.qty : i.qty), 0);
   const currency = () => (st.mode === 'pickup' ? (st.country === 'CO' ? 'COP' : 'USD') : (st.country === 'CO' ? 'COP' : 'USD')); // CO=COP; resto USD (el servidor decide)
   const money = (n, c) => (c === 'COP' ? '$' + Math.round(n).toLocaleString('es-CO') + ' COP' : '$' + Number(n).toFixed(2) + ' USD');
+  const otherCur = (c) => (c === 'COP' ? 'USD' : 'COP');
+  const dualHtml = (mainAmt, mainCur, altAmt) => {
+    if (altAmt == null || !Number.isFinite(Number(altAmt))) return esc(money(mainAmt, mainCur));
+    return '<span class="amt">' + esc(money(mainAmt, mainCur)) + '</span><small class="amt-alt">≈ ' + esc(money(altAmt, otherCur(mainCur))) + '</small>';
+  };
+  function altUnit(it, cur) {
+    const o = otherCur(cur);
+    if (it.type === 'pack') { const p = PACKS[packTypeOf(it)]; return p ? p[o] : null; }
+    const singles = items().filter((i) => !i.packType).reduce((s, i) => s + i.qty, 0);
+    return (TIERS.find((t) => singles >= t.q) || TIERS[2])[o];
+  }
   function countryCode() { return st.country === 'OTHER' ? ($('otherCountry').value || '') : st.country; }
   function coZone() { const c = strip($('cityCO').value); if (!c) return null; if (BOG.some((x) => c.includes(x))) return 'bogota'; if (CEN.some((x) => c.includes(x))) return 'central'; return 'longdistance'; }
 
@@ -275,14 +292,24 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
 
   function render(q) {
     const c = q.currency;
-    $('lines').innerHTML = lineRows(q).map((r) => '<div class="li li-ed"><div class="li-top"><span>' + esc(trTitle(r.l.title)) + '</span><span>' + esc(money(r.l.unit_price * r.l.quantity, c)) + '</span></div>'
+    const rows = lineRows(q);
+    $('lines').innerHTML = rows.map((r) => {
+      const it = cart[r.i];
+      const au = it ? altUnit(it, c) : null;
+      const alt = au == null ? null : au * r.qty;
+      return '<div class="li li-ed"><div class="li-top"><span>' + esc(trTitle(r.l.title)) + '</span><span>' + dualHtml(r.l.unit_price * r.l.quantity, c, alt) + '</span></div>'
       + '<div class="qrow"><div class="qty" role="group" aria-label="' + esc(T('Cantidad', 'Quantity')) + '"><button type="button" class="qb" data-act="dec" data-i="' + r.i + '"' + (r.qty <= 1 ? ' disabled' : '') + ' aria-label="' + esc(T('Disminuir cantidad de ', 'Decrease quantity of ') + trTitle(r.l.title)) + '">−</button>'
       + '<span class="qn" aria-live="polite">' + esc(r.qty) + '</span><button type="button" class="qb" data-act="inc" data-i="' + r.i + '"' + (r.qty >= MAX_QTY ? ' disabled' : '') + ' aria-label="' + esc(T('Aumentar cantidad de ', 'Increase quantity of ') + trTitle(r.l.title)) + '">+</button></div>'
-      + '<button type="button" class="qdel" data-act="del" data-i="' + r.i + '" aria-label="' + esc(T('Eliminar ', 'Remove ') + trTitle(r.l.title)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(T('Eliminar', 'Remove')) + '</button></div></div>').join('');
-    $('tSub').textContent = money(q.subtotal, c);
+      + '<button type="button" class="qdel" data-act="del" data-i="' + r.i + '" aria-label="' + esc(T('Eliminar ', 'Remove ') + trTitle(r.l.title)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(T('Eliminar', 'Remove')) + '</button></div></div>';
+    }).join('');
+    const altSub = rows.reduce((s, r) => { const it = cart[r.i]; const au = it ? altUnit(it, c) : null; return au == null ? s : s + au * r.qty; }, 0);
+    $('tSub').innerHTML = dualHtml(q.subtotal, c, altSub);
     $('tShip').textContent = q.shipping === null ? T('Escribe la ciudad', 'Enter the city') : (q.shipping === 0 ? T('Gratis', 'Free') : money(q.shipping, c));
     $('rowFee').hidden = !q.commission; $('tFee').textContent = money(q.commission || 0, c);
     $('tTotal').textContent = q.total === null ? '—' : money(q.total, c);
+    $('chargeNote').textContent = !st.country ? '' : (q.total === null
+      ? (c === 'COP' ? T('Se te cobrará en pesos colombianos (COP).', 'You will be charged in Colombian pesos (COP).') : T('Se te cobrará en dólares (USD).', 'You will be charged in US dollars (USD).'))
+      : (c === 'COP' ? T('Se te cobrará ' + money(q.total, c) + '. El USD es solo referencia.', 'You will be charged ' + money(q.total, c) + '. USD is for reference only.') : T('Se te cobrará ' + money(q.total, c) + '. El COP es solo referencia.', 'You will be charged ' + money(q.total, c) + '. COP is for reference only.')));
     $('payBtn').textContent = q.total === null ? T('Pagar', 'Pay') : T('Pagar ', 'Pay ') + money(q.total, c);
     const u = units();
     $('shipNote').textContent = !st.country ? T('Elige el país para ver envío y moneda.', 'Choose your country to see shipping and currency.') : st.mode === 'pickup' ? T('Recogida gratis.', 'Free pickup.') : (st.country === 'CO' || st.country === 'US') ? (u >= FREE_UNITS ? T('✓ Envío gratis (3 o más unidades).', '✓ Free shipping (3 or more units).') : T('Envío gratis desde 3 unidades.', 'Free shipping from 3 units.')) : T('Envío internacional incluido.', 'International shipping included.');
@@ -314,7 +341,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
     setMode(st.mode);
     $('payCO').hidden = c !== 'CO' || false; $('payUSD').hidden = c === 'CO' || !c;
     $('usTrust').hidden = c !== 'US';
-    $('payHint').textContent = c === 'CO' ? T('Pagas en pesos colombianos (COP).', 'You pay in Colombian pesos (COP).') : T('Pagas en dólares (USD).', 'You pay in US dollars (USD).');
+    $('payHint').textContent = c === 'CO' ? T('Se te cobrará en pesos colombianos (COP). Los precios en USD son solo referencia.', 'You will be charged in Colombian pesos (COP). USD prices are for reference only.') : T('Se te cobrará en dólares (USD). Los precios en COP son solo referencia.', 'You will be charged in US dollars (USD). COP prices are for reference only.');
     document.querySelectorAll('input[name=pm]').forEach((i) => { i.checked = false; });
     selectMethod(c === 'CO' ? 'MERCADOPAGO' : 'PAYPAL');
     try { localStorage.setItem('fresche_currency', JSON.stringify({ region: c === 'CO' ? 'CO' : 'US', source: 'checkout' })); } catch (e) {}
