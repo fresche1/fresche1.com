@@ -1,0 +1,110 @@
+/* FRESCHE · Modo Navidad 2026. Solo se descarga del 4 dic 2026 al 2 ene 2027 (hora de Colombia): ver fresche-xmas.js.
+   Paleta: verde pino #1d4a38, rojo vino #9b1c2e, dorado de marca #b8924a, crema. Decoración ligera: sin imágenes,
+   guirnalda en SVG, nieve en capas animadas con transform (sin repintar) y desactivada con "reducir movimiento". */
+html.xmas{--xg:#1d4a38;--xg-d:#12301f;--xr:#9b1c2e;--xr-d:#7a1423;--xgold:#b8924a;--xgold-l:#e9cf8f;--rose:#9b1c2e}
+html.xmas .xm-only{display:block}
+html.xmas .reg-only{display:none!important}
+
+/* barra superior + guirnalda */
+html.xmas .xm-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;padding:10px 14px;background:linear-gradient(90deg,var(--xr-d),var(--xr) 50%,var(--xr-d));color:#fbefd2;font:500 .8rem/1.3 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid var(--xgold)}
+html.xmas .xm-bar b{color:var(--xgold-l);font-weight:700}
+html.xmas .xm-star{color:var(--xgold-l);font-size:.8rem}
+@media(max-width:480px){html.xmas .xm-bar{font-size:.66rem;letter-spacing:.07em;gap:6px;padding:9px 8px;flex-wrap:nowrap}}
+html.xmas .xm-garland{display:block;height:34px;margin-bottom:-12px;position:relative;z-index:21;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='34' viewBox='0 0 160 34'%3E%3Cpath d='M-2 3Q40 30 80 3T162 3' fill='none' stroke='%231d4a38' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M-2 3Q40 30 80 3T162 3' fill='none' stroke='%2358967a' stroke-width='1.5' stroke-dasharray='2 5' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='19' r='4.3' fill='%239b1c2e'/%3E%3Ccircle cx='38.8' cy='17.6' r='1.1' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='120' cy='19' r='4.3' fill='%23b8924a'/%3E%3Ccircle cx='118.8' cy='17.6' r='1.1' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='80' cy='4' r='3' fill='%23b8924a'/%3E%3Ccircle cx='0' cy='4' r='3' fill='%23b8924a'/%3E%3C/svg%3E") repeat-x top left/160px 34px}
+
+/* botones y acentos */
+html.xmas .btn{background:var(--xg)}
+html.xmas .btn:hover{background:var(--xgold)}
+html.xmas .btn-ghost{background:transparent;color:var(--ink);border-color:var(--xg)}
+html.xmas .btn-ghost:hover{color:#fff;background:var(--xgold);border-color:var(--xgold)}
+html.xmas .btn-lg{background:var(--xr)}
+html.xmas .btn-lg:hover{background:var(--xgold)}
+html.xmas .lang button.on,html.xmas .cur button.on,html.xmas .tabs button.on{background:var(--xg);border-color:var(--xg)}
+html.xmas .cartbtn span{background:var(--xr)}
+html.xmas .sec h2::after{content:'✦';display:block;color:var(--xgold);font-size:.85rem;margin-top:10px;font-family:Inter,sans-serif}
+html.xmas .nav{border-bottom-color:#e6d9bd}
+
+/* hero navideño */
+html.xmas .hero{position:relative;overflow:hidden;background:radial-gradient(120% 100% at 75% 0%,#2b6249 0%,var(--xg) 45%,var(--xg-d) 100%);color:#f6efe2}
+html.xmas .hero-in{position:relative;z-index:1}
+html.xmas .hero h1{color:#fbf5e8}
+html.xmas .hero h1 em{color:var(--xgold-l)}
+html.xmas .hero .eyebrow{color:var(--xgold-l)}
+html.xmas .hero .lead{color:#e3d9c7}
+html.xmas .hero .from,html.xmas .hero .from .p-alt,html.xmas .hero .trust{color:#d8ccb6}
+html.xmas .hero .from b{color:#fff}
+html.xmas .hero .trust svg{color:var(--xgold-l)}
+html.xmas .hero .hlogo{filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}
+html.xmas .hero-img{background:#f6efe2;box-shadow:0 18px 50px rgba(0,0,0,.28);border:1px solid rgba(233,207,143,.5)}
+html.xmas .xm-pill{display:inline-block;margin:0 0 14px;padding:6px 16px;border:1px solid rgba(233,207,143,.7);background:rgba(233,207,143,.12);color:var(--xgold-l);border-radius:99px;font:600 .72rem/1.2 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+html.xmas .xm-lead{color:#f3dfa6;font-weight:500;margin:-8px auto 22px;max-width:480px}
+html.xmas .hero .xm-was,html.xmas .hero .p-alt s{color:#b7ab95;text-decoration:line-through;font-weight:400}
+html.xmas .hero .xm-now{color:var(--xgold-l);font-weight:700}
+@media(min-width:1024px){html.xmas .xm-lead{margin-left:0}}
+
+/* nieve ligera (solo en el hero) */
+html.xmas .xm-snow{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+html.xmas .xm-snow::before,html.xmas .xm-snow::after{content:'';position:absolute;left:0;width:100%;top:-300px;height:calc(100% + 300px);will-change:transform}
+html.xmas .xm-snow::before{background:radial-gradient(2.2px 2.2px at 30px 40px,#fff 60%,transparent 62%),radial-gradient(1.6px 1.6px at 120px 130px,#fff 60%,transparent 62%),radial-gradient(2.6px 2.6px at 210px 70px,#fff 60%,transparent 62%),radial-gradient(1.8px 1.8px at 80px 230px,#fff 60%,transparent 62%),radial-gradient(2.2px 2.2px at 260px 250px,#fff 60%,transparent 62%),radial-gradient(1.4px 1.4px at 180px 190px,#fff 60%,transparent 62%);background-size:300px 300px;opacity:.75;animation:xm-fall 16s linear infinite}
+html.xmas .xm-snow::after{background:radial-gradient(3.4px 3.4px at 60px 90px,#fff 55%,transparent 60%),radial-gradient(2.8px 2.8px at 250px 30px,#fff 55%,transparent 60%),radial-gradient(3px 3px at 150px 240px,#fff 55%,transparent 60%);background-size:300px 300px;opacity:.4;animation:xm-fall 26s linear infinite}
+@keyframes xm-fall{from{transform:translateY(0)}to{transform:translateY(300px)}}
+@media(prefers-reduced-motion:reduce){html.xmas .xm-snow::before,html.xmas .xm-snow::after{animation:none}}
+
+/* insignia de descuento */
+html.xmas .xm-badge{position:absolute;top:10px;right:10px;z-index:2;background:linear-gradient(135deg,#b3263b,var(--xr-d));color:#fff;font:700 .7rem/1 Inter,sans-serif;letter-spacing:.05em;padding:6px 11px;border-radius:99px;box-shadow:0 4px 12px rgba(122,20,35,.35);white-space:nowrap}
+
+/* sección de ofertas de Navidad */
+html.xmas .xm-offers{padding:56px 0 8px}
+html.xmas .xm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+html.xmas .xm-tile{position:relative;background:#fff;border:1px solid #e6d9bd;border-radius:18px;padding:26px 12px 18px;text-align:center;transition:transform .2s,box-shadow .2s;display:block}
+html.xmas .xm-tile:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(155,28,46,.12)}
+html.xmas .xm-tile.best{border-color:var(--xgold);box-shadow:0 10px 30px rgba(184,146,74,.22)}
+html.xmas .xm-tile .xm-badge{top:-12px;right:auto;left:50%;transform:translateX(-50%)}
+html.xmas .xm-tile h3{font-size:1.45rem;margin-bottom:6px}
+html.xmas .xm-tile .xm-old{color:var(--mut);text-decoration:line-through;font-size:.88rem}
+html.xmas .xm-tile .xm-np{color:var(--xr);font-weight:700;font-size:1.3rem;line-height:1.2;margin-top:2px}
+html.xmas .xm-tile .xm-np small{display:block;color:var(--mut);font-weight:500;font-size:.8rem;margin-top:2px}
+@media(min-width:768px){html.xmas .xm-tiles{grid-template-columns:repeat(4,1fr)}html.xmas .xm-tile .xm-np{font-size:1.45rem}}
+
+/* tarjetas de producto y grupos */
+html.xmas .grp.ella{--acc:var(--xr);background:#f8e8e8}
+html.xmas .grp.el{--acc:var(--xg);background:#e5eee8}
+html.xmas .card.ella .btn{background:var(--xr)}
+html.xmas .card.el .btn{background:var(--xg)}
+html.xmas .card .btn:hover{background:var(--xgold)}
+html.xmas .price .xm-was{color:var(--mut);font-weight:400}
+html.xmas .price .xm-now{color:var(--xr);font-weight:700;font-size:1.05rem}
+html.xmas .price .p-alt s{color:var(--mut)}
+html.xmas .sub .xm-now{color:var(--xr)}
+
+/* packs */
+html.xmas .pack{border:1.5px solid #e7d9b6}
+html.xmas .pack.best{border-color:var(--xgold)}
+html.xmas .badge{background:var(--xg)}
+html.xmas .pack .xm-old{color:var(--mut);font-size:.9rem;margin-top:8px;line-height:1.3}
+html.xmas .pack .xm-old .was,html.xmas .pack .xm-old small{text-decoration:line-through}
+html.xmas .pack .xm-old small{display:block;font-size:.78rem;margin-top:2px}
+html.xmas .pack .xm-np{font-size:2.05rem;font-weight:700;line-height:1.15;margin:4px 0 6px;color:var(--xr)}
+html.xmas .pack .xm-np small{display:block;font-size:.95rem;font-weight:500;color:var(--mut);margin-top:4px}
+html.xmas .pack .xm-save{display:inline-flex;flex-direction:column;align-items:center;gap:1px;background:#e1efe6;color:var(--xg);font-size:.8rem;font-weight:600;padding:5px 14px;border-radius:99px;margin-bottom:18px;line-height:1.25}
+html.xmas .pack .xm-save small{font-weight:500;font-size:.72rem;opacity:.9}
+html.xmas .pbox .pprice .xm-was{color:var(--mut);font-weight:400}
+html.xmas .pbox .pprice .xm-now{color:var(--xr);font-weight:700}
+html.xmas .pbox .pprice small s{color:var(--mut)}
+
+/* pie y barra de compra */
+html.xmas .foot{background:var(--xg-d);border-top:3px solid var(--xgold)}
+html.xmas .xm-greet{text-align:center;color:var(--xgold-l);letter-spacing:.14em;text-transform:uppercase;font-size:.78rem!important;margin-top:28px!important}
+html.xmas .copy{margin-top:14px}
+html.xmas .buybar{border-top:2px solid var(--xgold)}
+html.xmas .buybar .xm-was{color:var(--mut);font-weight:400;font-size:.8rem}
+html.xmas .buybar .xm-now{color:var(--xr)}
+
+/* checkout */
+html.xmas .step h2 b{background:var(--xr)}
+html.xmas .seg button.on,html.xmas .opt.on{background:var(--xg);border-color:var(--xg)}
+html.xmas .pm.on{border-color:var(--xg);box-shadow:0 0 0 2px var(--xg) inset}
+html.xmas .tot .grand{border-top-color:var(--xg)}
+html.xmas .xm-note{background:#eaf2ec;color:var(--xg);border:1px solid #cfe0d5;border-radius:12px;padding:8px 12px;font-size:.85rem;font-weight:600;margin:0 0 10px}
+html.xmas .amt-was{display:block;text-align:right;font-size:.78rem;color:var(--mut);font-weight:400;text-decoration:line-through;white-space:nowrap}
+html.xmas .xm-save-row{color:var(--xg);font-weight:600;font-size:.92rem}

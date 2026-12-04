@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { startApp, sign, buyerCO } from './helpers.js';
 import { parseOwnerEmails } from '../app.js';
 import { fromStripeMetadata } from '../orders.js';
+process.env.CHRISTMAS_OFF = '1'; // estas pruebas verifican los precios normales; la promoción de Navidad se prueba en christmas.test.js
 
 const OWNERS = ['fresche@fresche1.com', 'galindo243@live.com'];
 const confirmed = (s) => s.calls.emails.filter((e) => e.subject.includes('CONFIRMADO'));

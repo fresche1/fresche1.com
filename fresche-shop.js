@@ -8,12 +8,14 @@
     eclipse: { name: 'FRESCHE Eclipse', image: 'images/eclipse.jpg', thumb: 'img/eclipse.jpg' },
     tobacco: { name: 'FRESCHE Dulce Tobacco', image: 'images/tobacco.jpg', thumb: 'img/dulce-tobacco.jpg' }
   };
+  // Precios vigentes (normales o de Navidad según la fecha): ver fresche-xmas.js. El servidor decide el cobro.
+  var FP = window.FRESCHE_PRICES || { xmas: false, unit: { COP: 40000, USD: 19.99 }, packs: { duo: { COP: 69999, USD: 34.99 }, trio: { COP: 99999, USD: 44.99 }, elella: { COP: 159999, USD: 69.99 } }, reg: { unit: { COP: 40000, USD: 19.99 }, packs: {} } };
   var PACKS = {
-    duo: { quantity: 2, priceCOP: 69999, priceUSD: 34.99, name: 'Pack Dúo', en: 'Duo Pack' },
-    trio: { quantity: 3, priceCOP: 99999, priceUSD: 44.99, name: 'Pack Trío', en: 'Trio Pack' },
-    elella: { quantity: 5, priceCOP: 159999, priceUSD: 69.99, name: 'Pack ÉL & ELLA', en: 'HIM & HER Pack' }
+    duo: { quantity: 2, priceCOP: FP.packs.duo.COP, priceUSD: FP.packs.duo.USD, name: 'Pack Dúo', en: 'Duo Pack' },
+    trio: { quantity: 3, priceCOP: FP.packs.trio.COP, priceUSD: FP.packs.trio.USD, name: 'Pack Trío', en: 'Trio Pack' },
+    elella: { quantity: 5, priceCOP: FP.packs.elella.COP, priceUSD: FP.packs.elella.USD, name: 'Pack ÉL & ELLA', en: 'HIM & HER Pack' }
   };
-  var UNIT = { COP: 40000, USD: 19.99 };
+  var UNIT = { COP: FP.unit.COP, USD: FP.unit.USD };
 
   function lang() { return document.documentElement.getAttribute('data-lang') || 'es'; }
   function getCart() { try { var c = JSON.parse(localStorage.getItem('freshCart')); return Array.isArray(c) ? c : []; } catch (e) { return []; } }
@@ -31,6 +33,7 @@
     return (tz === 'America/Bogota' || lng.indexOf('es-co') === 0) ? 'CO' : 'US';
   }
   function fmtCOP(n) { return '$' + n.toLocaleString('es-CO') + ' COP'; }
+  function fmtUSD(n) { return '$' + Number(n).toFixed(2) + ' USD'; }
   window.setRegion = function (r) {
     region = r === 'CO' ? 'CO' : 'US';
     var stored = { region: region === 'CO' ? 'CO' : 'US', source: 'user' };
@@ -41,8 +44,15 @@
   // El interruptor COP/USD solo recuerda el país de cobro; el servidor decide lo que se cobra.
   function applyPrices() {
     document.querySelectorAll('.cur button').forEach(function (b) { b.classList.toggle('on', b.dataset.r === region); });
-    document.querySelectorAll('.p-unit, .p-from').forEach(function (e) { e.textContent = '$40.000 COP'; });
-    document.querySelectorAll('.p-alt').forEach(function (e) { e.textContent = '≈ $19.99 USD'; });
+    if (FP.xmas) {
+      // Navidad: precio normal tachado + precio de Navidad destacado
+      document.querySelectorAll('.p-unit, .p-from').forEach(function (e) { e.innerHTML = '<s class="xm-was">' + fmtCOP(FP.reg.unit.COP) + '</s> <span class="xm-now">' + fmtCOP(UNIT.COP) + '</span>'; });
+      document.querySelectorAll('.p-alt').forEach(function (e) { e.innerHTML = '≈ <s>$' + FP.reg.unit.USD.toFixed(2) + '</s> ' + fmtUSD(UNIT.USD); });
+      var sp = document.getElementById('subPrice'); if (sp) sp.innerHTML = '<s>$40.000&nbsp;COP</s> <b class="xm-now">' + fmtCOP(UNIT.COP).replace(' COP', '&nbsp;COP') + '</b> / <b class="xm-now">$' + UNIT.USD.toFixed(2) + '&nbsp;USD</b>';
+    } else {
+      document.querySelectorAll('.p-unit, .p-from').forEach(function (e) { e.textContent = fmtCOP(UNIT.COP); });
+      document.querySelectorAll('.p-alt').forEach(function (e) { e.textContent = '≈ ' + fmtUSD(UNIT.USD); });
+    }
   }
 
   window.setLang = function (l) {
@@ -79,7 +89,12 @@
     document.getElementById('ptitle').textContent = en ? cfg.en : cfg.name;
     document.getElementById('psub').textContent = en ? 'Choose ' + cfg.quantity + ' scents (you can repeat).' : 'Elige ' + cfg.quantity + ' aromas (puedes repetir).';
     var pprice = document.getElementById('pprice');
-    if (pprice) pprice.innerHTML = fmtCOP(cfg.priceCOP) + ' <small>≈ $' + cfg.priceUSD.toFixed(2) + ' USD</small>';
+    if (pprice) {
+      if (FP.xmas) {
+        var rp = FP.reg.packs[type];
+        pprice.innerHTML = '<s class="xm-was">' + fmtCOP(rp.COP) + '</s> <span class="xm-now">' + fmtCOP(cfg.priceCOP) + '</span> <small>≈ <s>$' + rp.USD.toFixed(2) + '</s> ' + fmtUSD(cfg.priceUSD) + '</small>';
+      } else pprice.innerHTML = fmtCOP(cfg.priceCOP) + ' <small>≈ $' + cfg.priceUSD.toFixed(2) + ' USD</small>';
+    }
     var box = document.getElementById('pchoices'); box.innerHTML = '';
     Object.keys(PRODUCTS).forEach(function (id) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pchoice'; b.dataset.id = id;

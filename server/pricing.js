@@ -44,6 +44,38 @@ export const ZONE_LABELS = Object.freeze({
 // (packs cuentan por sus unidades). Con 1-2 unidades se cobra por zona. Recogida siempre gratis.
 export const FREE_SHIPPING_MIN_UNITS = 3;
 
+// ── Promoción de NAVIDAD 2026 ────────────────────────────────────────────────────────────────────
+// Vigente desde el 4 dic 2026 00:00 hasta el 2 ene 2027 23:59:59.999, hora de Colombia (UTC-5, sin horario
+// de verano). `endsAt` es EXCLUSIVO (3 ene 00:00). Pasada esa fecha el servidor vuelve solo a los precios
+// normales: no hay nada que apagar. Interruptor de emergencia: variable de entorno CHRISTMAS_OFF=1.
+// Debe coincidir con fresche-xmas.js (frontend). El cliente NUNCA decide el precio: lo decide este archivo.
+export const CHRISTMAS = Object.freeze({
+  startsAt: Date.parse('2026-12-04T00:00:00-05:00'),
+  endsAt: Date.parse('2027-01-03T00:00:00-05:00'),
+  unit: Object.freeze({ COP: 34999, USD: 16.99 }),
+  packs: Object.freeze({
+    duo: Object.freeze({ COP: 59999, USD: 29.99 }),
+    trio: Object.freeze({ COP: 84999, USD: 37.99 }),
+    elella: Object.freeze({ COP: 129999, USD: 56.99 })
+  })
+});
+
+/** ¿Está activa la promoción de Navidad en el instante `now` (Date | ms)? */
+export function isChristmas(now = Date.now()) {
+  if (process.env.CHRISTMAS_OFF === '1') return false;
+  const t = now instanceof Date ? now.getTime() : Number(now);
+  return Number.isFinite(t) && t >= CHRISTMAS.startsAt && t < CHRISTMAS.endsAt;
+}
+
+/** Tarifas vigentes en `now`: precio unitario por tramo y precio de cada pack. */
+export function pricingFor(now = Date.now()) {
+  if (!isChristmas(now)) return { christmas: false, tiers: INDIVIDUAL_TIERS, packs: PACKS };
+  // Navidad: sólo cambia el tramo de 1-2 unidades; los descuentos por volumen (3+ y 5+) siguen igual.
+  const tiers = INDIVIDUAL_TIERS.map((t) => (t.minQty === 1 ? { ...t, ...CHRISTMAS.unit } : t));
+  const packs = Object.fromEntries(Object.entries(PACKS).map(([k, v]) => [k, { ...v, ...CHRISTMAS.packs[k] }]));
+  return { christmas: true, tiers, packs };
+}
+
 export const LIMITS = Object.freeze({ maxLines: 20, maxQtyPerLine: 50, maxUnits: 100 });
 
 const strip = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -123,8 +155,9 @@ export function legacyCartToItems(cart) {
   });
 }
 
-export function individualUnitPrice(totalQty, currency) {
-  const tier = INDIVIDUAL_TIERS.find((t) => totalQty >= t.minQty) || INDIVIDUAL_TIERS[INDIVIDUAL_TIERS.length - 1];
+export function individualUnitPrice(totalQty, currency, now = Date.now()) {
+  const tiers = pricingFor(now).tiers;
+  const tier = tiers.find((t) => totalQty >= t.minQty) || tiers[tiers.length - 1];
   return tier[currency];
 }
 
@@ -137,7 +170,7 @@ export function individualUnitPrice(totalQty, currency) {
  * @param {string} [p.city]        si es Colombia (no pickup) la zona se deduce de la ciudad
  * @param {number} [p.commissionPercent]
  */
-export function computeOrder({ items, currency, shippingZone, city, country, commissionPercent = 0 }) {
+export function computeOrder({ items, currency, shippingZone, city, country, commissionPercent = 0, now = Date.now() }) {
   if (currency !== 'COP' && currency !== 'USD') throw new OrderError('Moneda inválida');
   const { singles, packs, units } = normalizeItems(items);
 
@@ -155,13 +188,14 @@ export function computeOrder({ items, currency, shippingZone, city, country, com
   }
 
   const totalSingles = singles.reduce((s, l) => s + l.qty, 0);
-  const unit = individualUnitPrice(totalSingles, currency);
+  const price = pricingFor(now);
+  const unit = individualUnitPrice(totalSingles, currency, now);
   const lines = [];
   for (const l of singles) {
     lines.push({ kind: 'product', id: l.productId, title: PRODUCTS[l.productId].name, quantity: l.qty, unit_price: unit });
   }
   for (const p of packs) {
-    const pack = PACKS[p.packType];
+    const pack = price.packs[p.packType];
     const names = p.productIds.map((id) => PRODUCTS[id].name.replace('FRESCHE ', '')).join(', ');
     lines.push({ kind: 'pack', id: p.packType, title: `${pack.name} (${names})`, quantity: p.qty, unit_price: pack[currency], productIds: p.productIds });
   }
@@ -170,5 +204,5 @@ export function computeOrder({ items, currency, shippingZone, city, country, com
   const shipping = freeShipping ? 0 : SHIPPING_RATES[currency][zone];
   const commission = round(subtotal * (Number(commissionPercent) || 0) / 100, currency);
   const total = round(subtotal + shipping + commission, currency);
-  return { currency, zone, zoneLabel: ZONE_LABELS[zone], units, freeShipping, lines, subtotal, shipping, commission, commissionPercent: Number(commissionPercent) || 0, total };
+  return { currency, christmas: price.christmas, zone, zoneLabel: ZONE_LABELS[zone], units, freeShipping, lines, subtotal, shipping, commission, commissionPercent: Number(commissionPercent) || 0, total };
 }
