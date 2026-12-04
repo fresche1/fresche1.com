@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title data-es="Finalizar compra - FRESCHE" data-en="Checkout - FRESCHE">Finalizar compra - FRESCHE</title>
+<script src="fresche-xmas.js?v=20261204b"></script>
 <script src="fresche-lang.js?v=20261013"></script>
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
@@ -65,6 +66,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
 .wa{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;border-radius:14px;padding:16px;font-weight:700;margin-top:12px}
 .empty{text-align:center;padding:30px}
 [hidden]{display:none!important}
+.xm-only{display:none}
 @media(min-width:900px){.wrap{grid-template-columns:1fr 360px;align-items:start}.wrap>h1{grid-column:1/-1}.sum{position:sticky;top:72px;grid-column:2;grid-row:2/span 4}#form,.done,.empty{grid-column:1}#form{display:grid;gap:16px}}
 #form{display:grid;gap:16px}
 .li-ed{display:block;padding:10px 0}
@@ -89,15 +91,19 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
 <meta property="og:image" content="https://fresche1.com/icon-512.png">
 </head>
 <body>
+<div class="xm-only xm-bar" role="note"><span class="xm-star" aria-hidden="true">✦</span><b data-es="Ofertas de Navidad" data-en="Christmas deals">Ofertas de Navidad</b><span class="xm-sep" aria-hidden="true">·</span><span data-es="hasta el 2 de enero" data-en="until January 2">hasta el 2 de enero</span><span class="xm-star" aria-hidden="true">✦</span></div>
+<div class="xm-only xm-garland" aria-hidden="true"></div>
 <header class="hd"><div class="hd-in"><a href="index.html"><img src="img/logo-gold-dark.png" alt="FRESCHE"></a><a href="index.html#productos"><span data-es="← Seguir comprando" data-en="← Continue shopping">← Seguir comprando</span></a></div></header>
 <main class="wrap" id="app">
   <h1><span data-es="Finalizar compra" data-en="Checkout">Finalizar compra</span></h1>
 
   <section class="card sum" id="summary" aria-live="polite">
     <h2><span data-es="Tu pedido" data-en="Your order">Tu pedido</span></h2>
+    <p class="xm-note" id="xmNote" hidden><span data-es="✦ Precios de Navidad aplicados · hasta el 2 de enero" data-en="✦ Christmas prices applied · until January 2">✦ Precios de Navidad aplicados · hasta el 2 de enero</span></p>
     <div id="lines"></div>
     <div class="tot">
       <div><span>Subtotal</span><span id="tSub">—</span></div>
+      <div class="xm-save-row" id="rowSave" hidden><span data-es="Ahorro de Navidad (ya incluido)" data-en="Christmas savings (already included)">Ahorro de Navidad (ya incluido)</span><span id="tSave">—</span></div>
       <div><span><span data-es="Envío" data-en="Shipping">Envío</span></span><span id="tShip">—</span></div>
       <div id="rowFee" hidden><span><span data-es="Comisión Mercado Pago (5%)" data-en="Mercado Pago fee (5%)">Comisión Mercado Pago (5%)</span></span><span id="tFee">—</span></div>
       <div class="grand"><span>Total</span><span id="tTotal">—</span></div>
@@ -199,8 +205,11 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
   const BACKEND_URL = IS_LOCAL ? 'http://localhost:3001' : 'https://fresche1-payments-api.onrender.com';
   const WA = '573017606723';
   const PRODUCTS = { cherry: 'FRESCHE CherryMood', velvet: 'FRESCHE Velvet', coco: 'FRESCHE Coco & Vainilla', eclipse: 'FRESCHE Eclipse', tobacco: 'FRESCHE Dulce Tobacco' };
-  const PACKS = { duo: { n: 'Pack Dúo', u: 2, COP: 69999, USD: 34.99 }, trio: { n: 'Pack Trío', u: 3, COP: 99999, USD: 44.99 }, elella: { n: 'Pack ÉL & ELLA', u: 5, COP: 159999, USD: 69.99 } };
-  const TIERS = [{ q: 5, COP: 25999, USD: 15.99 }, { q: 3, COP: 26999, USD: 16.99 }, { q: 1, COP: 40000, USD: 19.99 }];
+  // Precios de presentación (normales o de Navidad según la fecha, ver fresche-xmas.js). Lo que se cobra lo calcula el servidor.
+  const FP = window.FRESCHE_PRICES || { xmas: false, unit: { COP: 40000, USD: 19.99 }, reg: { unit: { COP: 40000, USD: 19.99 }, packs: {} }, packs: { duo: { COP: 69999, USD: 34.99 }, trio: { COP: 99999, USD: 44.99 }, elella: { COP: 159999, USD: 69.99 } } };
+  const PACKS = { duo: { n: 'Pack Dúo', u: 2, COP: FP.packs.duo.COP, USD: FP.packs.duo.USD }, trio: { n: 'Pack Trío', u: 3, COP: FP.packs.trio.COP, USD: FP.packs.trio.USD }, elella: { n: 'Pack ÉL & ELLA', u: 5, COP: FP.packs.elella.COP, USD: FP.packs.elella.USD } };
+  const TIERS = [{ q: 5, COP: 25999, USD: 15.99 }, { q: 3, COP: 26999, USD: 16.99 }, { q: 1, COP: FP.unit.COP, USD: FP.unit.USD }];
+  const REG_TIERS = [{ q: 5, COP: 25999, USD: 15.99 }, { q: 3, COP: 26999, USD: 16.99 }, { q: 1, COP: FP.reg.unit.COP, USD: FP.reg.unit.USD }];
   const SHIP_CO = { bogota: 9000, central: 13800, longdistance: 21000 }; const SHIP_US = 9.99; const FREE_UNITS = 3;
   const BOG = ['bogota','soacha','chia','cajica','cota','funza','mosquera','madrid','zipaquira','facatativa','tocancipa','tenjo','tabio','subachoque','el rosal','siberia','gachancipa','sopo','la calera','guasca','sesquile','nemocon','bojaca','arbelaez','fusagasuga','girardot'];
   const CEN = ['medellin','envigado','bello','itagui','sabaneta','rionegro','la estrella','caldas','copacabana','marinilla','cali','palmira','buenaventura','tulua','cartago','buga','jamundi','yumbo','barranquilla','cartagena','santa marta','soledad','malambo','sabanalarga','bucaramanga','floridablanca','giron','piedecuesta','cucuta','pamplona','villa del rosario','los patios','ocana','barrancabermeja','pereira','dosquebradas','manizales','armenia','la virginia','ibague','espinal','melgar','honda','tunja','duitama','sogamoso','chiquinquira','paipa','villa de leyva','neiva','pitalito','garzon','la plata','villavicencio','acacias','granada','puerto lopez'];
@@ -258,7 +267,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
     else if (st.country === 'US') shipping = units() >= FREE_UNITS ? 0 : SHIP_US;
     else if (st.country === 'OTHER') shipping = 0;
     const fee = st.method === 'MERCADOPAGO' ? (cur === 'COP' ? Math.round(subtotal * 0.05) : Math.round(subtotal * 5) / 100) : 0;
-    return { currency: cur, lines, subtotal, shipping, commission: fee, total: shipping === null ? null : subtotal + shipping + fee, estimated: true };
+    return { currency: cur, christmas: FP.xmas, lines, subtotal, shipping, commission: fee, total: shipping === null ? null : subtotal + shipping + fee, estimated: true };
   }
 
   // ---- edición del carrito: filas en el orden del carrito; precio de la línea del servidor que corresponda ----
@@ -290,6 +299,14 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
     st.quote = null; refresh();
   }
 
+  // Precio normal (sin Navidad) de una fila, solo para mostrarlo tachado
+  function regAmt(it, qty, c) {
+    if (!FP.xmas || !it) return null;
+    if (it.type === 'pack') { const p = FP.reg.packs[packTypeOf(it)]; return p ? p[c] * qty : null; }
+    const singles = items().filter((i) => !i.packType).reduce((s, i) => s + i.qty, 0);
+    return (REG_TIERS.find((t) => singles >= t.q) || REG_TIERS[2])[c] * qty;
+  }
+
   function render(q) {
     const c = q.currency;
     const rows = lineRows(q);
@@ -297,13 +314,19 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
       const it = cart[r.i];
       const au = it ? altUnit(it, c) : null;
       const alt = au == null ? null : au * r.qty;
-      return '<div class="li li-ed"><div class="li-top"><span>' + esc(trTitle(r.l.title)) + '</span><span>' + dualHtml(r.l.unit_price * r.l.quantity, c, alt) + '</span></div>'
+      const act = r.l.unit_price * r.l.quantity;
+      const reg = q.christmas ? regAmt(it, r.qty, c) : null;
+      const was = reg != null && reg > act ? '<s class="amt-was">' + esc(money(reg, c)) + '</s>' : '';
+      return '<div class="li li-ed"><div class="li-top"><span>' + esc(trTitle(r.l.title)) + '</span><span>' + was + dualHtml(act, c, alt) + '</span></div>'
       + '<div class="qrow"><div class="qty" role="group" aria-label="' + esc(T('Cantidad', 'Quantity')) + '"><button type="button" class="qb" data-act="dec" data-i="' + r.i + '"' + (r.qty <= 1 ? ' disabled' : '') + ' aria-label="' + esc(T('Disminuir cantidad de ', 'Decrease quantity of ') + trTitle(r.l.title)) + '">−</button>'
       + '<span class="qn" aria-live="polite">' + esc(r.qty) + '</span><button type="button" class="qb" data-act="inc" data-i="' + r.i + '"' + (r.qty >= MAX_QTY ? ' disabled' : '') + ' aria-label="' + esc(T('Aumentar cantidad de ', 'Increase quantity of ') + trTitle(r.l.title)) + '">+</button></div>'
       + '<button type="button" class="qdel" data-act="del" data-i="' + r.i + '" aria-label="' + esc(T('Eliminar ', 'Remove ') + trTitle(r.l.title)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(T('Eliminar', 'Remove')) + '</button></div></div>';
     }).join('');
     const altSub = rows.reduce((s, r) => { const it = cart[r.i]; const au = it ? altUnit(it, c) : null; return au == null ? s : s + au * r.qty; }, 0);
     $('tSub').innerHTML = dualHtml(q.subtotal, c, altSub);
+    // Navidad: aviso y ahorro (solo si el servidor confirma que aplicó precios de Navidad)
+    const saved = q.christmas ? rows.reduce((s, r) => { const it = cart[r.i]; const rg = regAmt(it, r.qty, c); const a = r.l.unit_price * r.l.quantity; return rg != null && rg > a ? s + (rg - a) : s; }, 0) : 0;
+    $('xmNote').hidden = !q.christmas; $('rowSave').hidden = !(saved > 0); $('tSave').textContent = money(saved, c);
     $('tShip').textContent = q.shipping === null ? T('Escribe la ciudad', 'Enter the city') : (q.shipping === 0 ? T('Gratis', 'Free') : money(q.shipping, c));
     $('rowFee').hidden = !q.commission; $('tFee').textContent = money(q.commission || 0, c);
     $('tTotal').textContent = q.total === null ? '—' : money(q.total, c);
