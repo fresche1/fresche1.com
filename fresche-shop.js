@@ -67,11 +67,13 @@
   };
 
   function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 2200); }
-  function goCheckout() { setTimeout(function () { window.location.href = 'checkout.html'; }, 350); }
+  // En Navidad se espera un instante para que se vea el efecto y suene el "ho-ho-ho" antes de pasar al checkout (ver fresche-xmas-fx.js).
+  function goCheckout() { var d = (FP.xmas && window.FRESCHE_FX) ? window.FRESCHE_FX.delay() : 350; setTimeout(function () { window.location.href = 'checkout.html'; }, d); }
 
   window.buyProduct = function (id) {
     var p = PRODUCTS[id]; if (!p) return;
     var cur = region === 'CO' ? 'COP' : 'USD';
+    if (FP.xmas && window.FRESCHE_FX) window.FRESCHE_FX.added(document.activeElement);
     var cart = getCart();
     var ex = cart.find(function (i) { return i.id === id && i.type !== 'pack'; });
     if (ex) ex.quantity = (Number(ex.quantity) || 0) + 1;
@@ -119,6 +121,7 @@
   window.closePack = function () { document.getElementById('pmodal').hidden = true; };
   window.addPack = function () {
     var cfg = PACKS[curPack]; if (!cfg || sel.length !== cfg.quantity) return;
+    if (FP.xmas && window.FRESCHE_FX) window.FRESCHE_FX.added(document.getElementById('padd'));
     var co = region === 'CO';
     var cart = getCart();
     cart.push({
