@@ -182,22 +182,14 @@ html.xmas .xm-tile{background:#fffdf9}
 html.xmas .buybar{background:rgba(255,253,249,.96)}
 html.xmas .wrap,html.xmas main{background:transparent}
 
-/* Papá Noel dorado con trineo y renos cruzando el cielo del hero (izq → der, el arte mira a la derecha) */
-html.xmas .xm-sky{position:fixed;top:130px;left:0;right:0;height:140px;pointer-events:none;z-index:18;overflow:hidden}
-html.xmas .xm-sleigh{position:absolute;top:6px;height:118px;width:auto;max-width:none;animation:xm-fly 28s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 0 12px rgba(233,207,143,.4)) drop-shadow(0 8px 12px rgba(40,8,12,.28))}
-html.xmas .xm-sleigh img{height:100%;width:auto;display:block;max-width:none}
-@keyframes xm-fly{
-  0%{transform:translate3d(-105%,10px,0);opacity:0}
-  5%{opacity:1}
-  10%{transform:translate3d(8vw,-8px,0);opacity:1}
-  16%{transform:translate3d(28vw,8px,0);opacity:1}
-  22%{transform:translate3d(55vw,-6px,0);opacity:1}
-  28%{transform:translate3d(110vw,6px,0);opacity:0}
-  28.01%,100%{transform:translate3d(110vw,6px,0);opacity:0}
-}
+/* Papá Noel dorado: capa fija en todo el viewport, un cruce a la vez */
+html.xmas .xm-sky{position:fixed;inset:0;pointer-events:none;z-index:19;overflow:hidden}
+html.xmas .xm-sleigh-fly{position:absolute;left:0;top:0;will-change:transform,opacity;opacity:0;filter:drop-shadow(0 0 12px rgba(233,207,143,.35)) drop-shadow(0 6px 10px rgba(40,8,12,.22))}
+html.xmas .xm-sleigh{display:block;width:min(420px,32vw);height:auto;line-height:0}
+html.xmas .xm-sleigh img{width:100%;height:auto;display:block;max-width:none}
+html.xmas .xm-sleigh.is-rtl{transform:scaleX(-1)}
 @media(max-width:720px){
-  html.xmas .xm-sky{top:46px;height:78px}
-  html.xmas .xm-sleigh{height:58px;top:6px}
+  html.xmas .xm-sleigh{width:45vw}
 }
 
 /* páginas secundarias (políticas, instrucciones, respuesta de pago) */
@@ -208,7 +200,7 @@ html.xmas .response-icon.success{color:var(--xgold)!important}
 @media(prefers-reduced-motion:reduce){
   html.xmas *,html.xmas *::before,html.xmas *::after{animation:none!important;transition:none!important}
   html.xmas.xm-js .xm-rv{opacity:1;transform:none}
-  html.xmas .xm-sleigh{left:8%;transform:translateX(0)!important;opacity:.7;height:90px;top:16px}
+  html.xmas .xm-sky,html.xmas .xm-sleigh-fly,html.xmas .xm-sleigh{display:none!important}
 }
 
 /* Luces y gorro de Papá Noel en tarjetas de producto y packs (elementos, no se superponen a frascos, precios ni botones) */
@@ -227,12 +219,10 @@ html.xmas .xm-card-hat{position:absolute;top:-18px;left:-11px;width:54px;height:
 html.xmas .pack .xm-card-hat{top:-20px;left:-9px;width:56px;height:56px}
 html.xmas .xm-card-hat svg{width:100%;height:100%;display:block;overflow:visible}
 /* trineo en el cielo del hero (no detrás del header) */
-html.xmas .hero .xm-sky{position:absolute;top:6px;left:0;right:0;height:140px;z-index:3;overflow:hidden;pointer-events:none}
 html.xmas .hero .copy,html.xmas .hero .cta-row,html.xmas .hero h1,html.xmas .hero .visual,html.xmas .hero .grid,html.xmas .hero .left,html.xmas .hero .right{position:relative;z-index:4}
 @media(max-width:720px){
   html.xmas .xm-card-hat{width:40px;height:40px;top:-13px;left:-8px}
   html.xmas .xm-card-lights{height:13px;left:30px;top:3px}
-  html.xmas .hero .xm-sky{height:78px;top:4px}
 }
 @media(prefers-reduced-motion:reduce){
   html.xmas .xm-card-lights .glow{animation:none;opacity:.45}

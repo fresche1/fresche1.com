@@ -180,21 +180,69 @@
 
 
   /* ───────────── Papá Noel con trineo y renos (cielo superior) ───────────── */
-  var SLEIGH = '<picture class="xm-sleigh" aria-hidden="true"><source type="image/webp" srcset="xm-trineo.webp"><img src="xm-trineo.png" alt="" width="720" height="242" decoding="async"></picture>';
-    function startSky() {
+  var SLEIGH = '<div class="xm-sleigh-fly"><picture class="xm-sleigh" aria-hidden="true"><source type="image/webp" srcset="xm-trineo.webp"><img src="xm-trineo.png" alt="" width="720" height="242" decoding="async"></picture></div>';
+  function startSky() {
+    if (reduce) return;
     var sky = document.createElement('div');
     sky.className = 'xm-sky';
     sky.setAttribute('aria-hidden', 'true');
     sky.innerHTML = SLEIGH;
-    var hero = document.querySelector('.hero');
-    if (hero) {
-      var st = window.getComputedStyle(hero).position; if (st === 'static') hero.style.position = 'relative';
-      hero.appendChild(sky);
-    } else {
-      var bar = document.querySelector('.xm-garland') || document.querySelector('.xm-bar');
-      if (bar && bar.parentNode) bar.parentNode.insertBefore(sky, bar.nextSibling);
-      else document.body.appendChild(sky);
+    document.body.appendChild(sky);
+    var fly = sky.querySelector('.xm-sleigh-fly');
+    var pic = sky.querySelector('.xm-sleigh');
+    var visible = true, running = null, timer = 0, startedAt = 0;
+
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+    function schedule(ms) {
+      clearTimer();
+      if (!visible) return;
+      timer = setTimeout(cross, ms);
     }
+    function cross() {
+      if (!visible) return;
+      if (running) { schedule(400); return; }
+      var W = window.innerWidth, H = window.innerHeight;
+      var mobile = W < 720;
+      var w = mobile ? Math.round(W * 0.45) : Math.round(Math.min(420, Math.max(280, W * 0.32)));
+      pic.style.width = w + 'px';
+      var h = Math.round(w * 242 / 720);
+      var pad = 16;
+      var yMax = Math.max(pad, H - h - pad);
+      var y0 = pad + Math.random() * yMax;
+      var y1 = pad + Math.random() * yMax;
+      var mid = (y0 + y1) / 2 + (Math.random() - 0.5) * Math.min(120, H * 0.18);
+      var rtl = Math.random() < 0.5;
+      if (rtl) pic.classList.add('is-rtl'); else pic.classList.remove('is-rtl');
+      var x0 = rtl ? W + 12 : -w - 12;
+      var x1 = rtl ? -w - 12 : W + 12;
+      var op = mobile ? 0.7 : 0.88;
+      var dur = 4000 + Math.random() * 1000;
+      function tx(p, y) { return 'translate(' + (x0 + (x1 - x0) * p) + 'px,' + y + 'px)'; }
+      running = fly.animate([
+        { transform: tx(0, y0), opacity: 0, offset: 0 },
+        { transform: tx(0.1, y0 * 0.82 + mid * 0.18), opacity: op, offset: 0.1 },
+        { transform: tx(0.5, mid), opacity: op, offset: 0.5 },
+        { transform: tx(0.9, y1 * 0.82 + mid * 0.18), opacity: op, offset: 0.9 },
+        { transform: tx(1, y1), opacity: 0, offset: 1 }
+      ], { duration: dur, easing: 'ease-in-out', fill: 'forwards' });
+      startedAt = Date.now();
+      running.onfinish = function () {
+        running = null;
+        var wait = Math.max(280, 5000 - (Date.now() - startedAt));
+        schedule(wait);
+      };
+    }
+    document.addEventListener('visibilitychange', function () {
+      visible = document.visibilityState === 'visible';
+      if (!visible) {
+        clearTimer();
+        if (running && running.playState === 'running') running.pause();
+      } else {
+        if (running && running.playState === 'paused') running.play();
+        else if (!running) schedule(400);
+      }
+    });
+    schedule(700);
   }
 
   // Arranque (todo después de que la página ya está visible)
