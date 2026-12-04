@@ -451,7 +451,7 @@ export function createApp({ config, mp, stripe = null, paypal = null, mailer = n
     try {
       const o = req.body?.order || {};
       const { summary } = parseOrderRequest({ ...o, buyer: { name: 'Cliente', email: 'quote@fresche1.com', ...(o.buyer || {}), phone: '0000000000', address: 'N/A street', notes: '', city: o.buyer?.city || 'N/A', state: o.buyer?.country === 'US' ? 'NY' : '', postalCode: o.buyer?.country === 'US' ? '10001' : '' } }, { commissionPercent: req.body?.method === 'MERCADOPAGO' ? commissionPercent : 0 });
-      return res.json({ currency: summary.currency, zone: summary.zone, zoneLabel: summary.zoneLabel, units: summary.units, freeShipping: summary.freeShipping, lines: summary.lines.map((l) => ({ title: l.title, quantity: l.quantity, unit_price: l.unit_price })), subtotal: summary.subtotal, shipping: summary.shipping, commission: summary.commission, total: summary.total });
+      return res.json({ currency: summary.currency, christmas: summary.christmas, zone: summary.zone, zoneLabel: summary.zoneLabel, units: summary.units, freeShipping: summary.freeShipping, lines: summary.lines.map((l) => ({ title: l.title, quantity: l.quantity, unit_price: l.unit_price })), subtotal: summary.subtotal, shipping: summary.shipping, commission: summary.commission, total: summary.total });
     } catch (error) {
       if (error instanceof OrderError) return res.status(400).json({ error: error.message });
       return res.status(500).json({ error: 'Error interno' });

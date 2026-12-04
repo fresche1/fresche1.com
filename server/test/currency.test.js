@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startApp, sign, buyerCO } from './helpers.js';
 import { currencyForOrder, parseOrderRequest } from '../app.js';
+process.env.CHRISTMAS_OFF = '1'; // estas pruebas verifican los precios normales; la promoción de Navidad se prueba en christmas.test.js
 
 const buyerUS = { name: 'Jane Doe', email: 'jane@example.com', phone: '+1 212 555 0100', address: '350 5th Ave', city: 'New York', state: 'NY', postalCode: '10118', country: 'US' };
 const buyerMX = { name: 'Luis Gómez', email: 'luis@example.mx', phone: '+52 55 1234 5678', address: 'Av. Reforma 222', city: 'Ciudad de México', country: 'MX' };

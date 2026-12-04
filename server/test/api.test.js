@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startApp, sign, buyerCO, SECRET } from './helpers.js';
 import { verifyMercadoPagoSignature } from '../app.js';
+process.env.CHRISTMAS_OFF = '1'; // estas pruebas verifican los precios normales; la promoción de Navidad se prueba en christmas.test.js
 
 test('create-preference: ignora precios del cliente y calcula en el servidor', async (t) => {
   const s = await startApp(); t.after(s.close);

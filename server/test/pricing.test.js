@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeOrder, colombiaZoneForCity, legacyCartToItems } from '../pricing.js';
+process.env.CHRISTMAS_OFF = '1'; // estas pruebas verifican los precios normales; la promoción de Navidad se prueba en christmas.test.js
 
 const one = (productId, qty) => ({ productId, qty });
 
