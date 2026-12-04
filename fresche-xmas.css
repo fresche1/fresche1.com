@@ -15,7 +15,7 @@ html.xmas .xm-garland{display:block;height:34px;margin-bottom:-12px;position:rel
 /* botones y acentos */
 html.xmas .btn{background:var(--xg)}
 html.xmas .btn:hover{background:var(--xgold)}
-html.xmas .btn-ghost{background:transparent;color:var(--ink);border-color:var(--xg)}
+html.xmas .btn-ghost{background:transparent;color:var(--xg);border:1.5px solid var(--xg)}
 html.xmas .btn-ghost:hover{color:#fff;background:var(--xgold);border-color:var(--xgold)}
 html.xmas .btn-lg{background:var(--xr)}
 html.xmas .btn-lg:hover{background:var(--xgold)}
