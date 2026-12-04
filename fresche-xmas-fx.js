@@ -180,6 +180,19 @@
 
 
   /* ───────────── Papá Noel con trineo y renos (cielo superior) ───────────── */
+  var HAT = '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 54 L30 16 C36 7 54 8 66 30 C50 22 38 32 24 56 Z" fill="#8a1a28"/><path d="M32 22 C42 12 56 14 62 26" fill="none" stroke="#c44555" stroke-width="3" stroke-linecap="round" opacity=".4"/><ellipse cx="28" cy="56" rx="20" ry="9.5" fill="#fbf7f0"/><ellipse cx="24" cy="54" rx="7" ry="3.2" fill="#fff" opacity=".7"/><circle cx="66" cy="28" r="8" fill="#fbf7f0"/><circle cx="64" cy="25.5" r="2.8" fill="#fff"/></svg>';
+  var LIGHTS = '<svg viewBox="0 0 240 18" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true"><path class="wire" d="M3 8 C40 15,80 3,120 8 S200 3,237 8"/><g><circle class="glow" cx="16" cy="5.2" r="6" fill="#e23a4a"/><rect class="stem" x="15.35" y="-0.4" width="1.3" height="3" rx=".3"/><ellipse cx="16" cy="5.2" rx="2.35" ry="3.05" fill="#e23a4a"/><ellipse cx="15.4" cy="4.1" rx=".7" ry="1.05" fill="#fff" opacity=".75"/></g><g><circle class="glow" cx="48" cy="11" r="6" fill="#e8c56a"/><rect class="stem" x="47.35" y="5.4" width="1.3" height="3" rx=".3"/><ellipse cx="48" cy="11" rx="2.35" ry="3.05" fill="#e8c56a"/><ellipse cx="47.4" cy="9.9" rx=".7" ry="1.05" fill="#fff" opacity=".75"/></g><g><circle class="glow" cx="80" cy="5.2" r="6" fill="#fff8ea"/><rect class="stem" x="79.35" y="-0.4" width="1.3" height="3" rx=".3"/><ellipse cx="80" cy="5.2" rx="2.35" ry="3.05" fill="#fff8ea"/><ellipse cx="79.4" cy="4.1" rx=".7" ry="1.05" fill="#fff" opacity=".75"/></g><g><circle class="glow" cx="112" cy="11" r="6" fill="#e23a4a"/><rect class="stem" x="111.35" y="5.4" width="1.3" height="3" rx=".3"/><ellipse cx="112" cy="11" rx="2.35" ry="3.05" fill="#e23a4a"/><ellipse cx="111.4" cy="9.9" rx=".7" ry="1.05" fill="#fff" opacity=".75"/></g><g><circle class="glow" cx="144" cy="5.2" r="6" fill="#e8c56a"/><rect class="stem" x="143.35" y="-0.4" width="1.3" height="3" rx=".3"/><ellipse cx="144" cy="5.2" rx="2.35" ry="3.05" fill="#e8c56a"/><ellipse cx="143.4" cy="4.1" rx=".7" ry="1.05" fill="#fff" opacity=".75"/></g><g><circle class="glow" cx="176" cy="11" r="6" fill="#fff8ea"/><rect class="stem" x="175.35" y="5.4" width="1.3" height="3" rx=".3"/><ellipse cx="176" cy="11" rx="2.35" ry="3.05" fill="#fff8ea"/><ellipse cx="175.4" cy="9.9" rx=".7" ry="1.05" fill="#fff" opacity=".75"/></g><g><circle class="glow" cx="208" cy="5.2" r="6" fill="#e23a4a"/><rect class="stem" x="207.35" y="-0.4" width="1.3" height="3" rx=".3"/><ellipse cx="208" cy="5.2" rx="2.35" ry="3.05" fill="#e23a4a"/><ellipse cx="207.4" cy="4.1" rx=".7" ry="1.05" fill="#fff" opacity=".75"/></g></svg>';
+  function decorateCards() {
+    var nodes = document.querySelectorAll('.grid .card, .pack');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.querySelector('.xm-card-hat')) continue;
+      var hat = document.createElement('div'); hat.className = 'xm-card-hat'; hat.setAttribute('aria-hidden','true'); hat.innerHTML = HAT;
+      var lights = document.createElement('div'); lights.className = 'xm-card-lights'; lights.setAttribute('aria-hidden','true'); lights.innerHTML = LIGHTS;
+      n.insertBefore(hat, n.firstChild);
+      n.insertBefore(lights, n.firstChild);
+    }
+  }
   var SLEIGH = '<div class="xm-sleigh-fly"><picture class="xm-sleigh" aria-hidden="true"><source type="image/webp" srcset="xm-trineo.webp"><img src="xm-trineo.png" alt="" width="720" height="242" decoding="async"></picture></div>';
   function startSky() {
     if (reduce) return;
