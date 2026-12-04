@@ -52,12 +52,20 @@ export const FREE_SHIPPING_MIN_UNITS = 3;
 export const CHRISTMAS = Object.freeze({
   startsAt: Date.parse('2026-12-04T00:00:00-05:00'),
   endsAt: Date.parse('2027-01-03T00:00:00-05:00'),
-  unit: Object.freeze({ COP: 34999, USD: 16.99 }),
+  unit: Object.freeze({ COP: 29999, USD: 14.99 }),
   packs: Object.freeze({
-    duo: Object.freeze({ COP: 59999, USD: 29.99 }),
-    trio: Object.freeze({ COP: 84999, USD: 37.99 }),
-    elella: Object.freeze({ COP: 129999, USD: 56.99 })
-  })
+    duo: Object.freeze({ COP: 52999, USD: 26.99 }),
+    trio: Object.freeze({ COP: 74999, USD: 33.99 }),
+    elella: Object.freeze({ COP: 119999, USD: 52.99 })
+  }),
+  // COP 3+ (26.999) y 5+ (25.999) siguen por debajo de la unidad navideña (29.999).
+  // En USD, 16.99 y 15.99 quedarían POR ENCIMA de la unidad (14.99); se bajan a 13.49 y 12.99
+  // (misma proporción que en COP). Comprar más nunca es más caro por unidad, y las sueltas
+  // nunca salen más baratas que el pack del mismo tamaño.
+  volume: Object.freeze([
+    Object.freeze({ minQty: 5, COP: 25999, USD: 12.99 }),
+    Object.freeze({ minQty: 3, COP: 26999, USD: 13.49 })
+  ])
 });
 
 /** ¿Está activa la promoción de Navidad en el instante `now` (Date | ms)? */
@@ -70,8 +78,12 @@ export function isChristmas(now = Date.now()) {
 /** Tarifas vigentes en `now`: precio unitario por tramo y precio de cada pack. */
 export function pricingFor(now = Date.now()) {
   if (!isChristmas(now)) return { christmas: false, tiers: INDIVIDUAL_TIERS, packs: PACKS };
-  // Navidad: sólo cambia el tramo de 1-2 unidades; los descuentos por volumen (3+ y 5+) siguen igual.
-  const tiers = INDIVIDUAL_TIERS.map((t) => (t.minQty === 1 ? { ...t, ...CHRISTMAS.unit } : t));
+  const vol = Object.fromEntries((CHRISTMAS.volume || []).map((x) => [x.minQty, x]));
+  const tiers = INDIVIDUAL_TIERS.map((t) => {
+    if (t.minQty === 1) return { ...t, ...CHRISTMAS.unit };
+    const v = vol[t.minQty];
+    return v ? { ...t, COP: v.COP, USD: v.USD } : t;
+  });
   const packs = Object.fromEntries(Object.entries(PACKS).map(([k, v]) => [k, { ...v, ...CHRISTMAS.packs[k] }]));
   return { christmas: true, tiers, packs };
 }

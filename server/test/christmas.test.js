@@ -25,32 +25,42 @@ test('ventana de vigencia (hora Bogotá), bordes exactos', () => {
 });
 
 test('Navidad COP: individuales y packs', () => {
-  assert.equal(co([one('cherry', 1)], IN).subtotal, 34999);
-  assert.equal(co([one('cherry', 2)], IN).subtotal, 69998);
-  assert.equal(co([pk('duo', ['cherry', 'velvet'])], IN).subtotal, 59999);
-  assert.equal(co([pk('trio', ['cherry', 'velvet', 'coco'])], IN).subtotal, 84999);
-  assert.equal(co([pk('elella', ['cherry', 'velvet', 'coco', 'eclipse', 'tobacco'])], IN).subtotal, 129999);
+  assert.equal(co([one('cherry', 1)], IN).subtotal, 29999);
+  assert.equal(co([one('cherry', 2)], IN).subtotal, 59998);
+  assert.equal(co([pk('duo', ['cherry', 'velvet'])], IN).subtotal, 52999);
+  assert.equal(co([pk('trio', ['cherry', 'velvet', 'coco'])], IN).subtotal, 74999);
+  assert.equal(co([pk('elella', ['cherry', 'velvet', 'coco', 'eclipse', 'tobacco'])], IN).subtotal, 119999);
   assert.equal(co([one('cherry', 1)], IN).christmas, true);
 });
 
 test('Navidad USD: individuales y packs', () => {
-  assert.equal(us([one('cherry', 1)], IN).subtotal, 16.99);
-  assert.equal(us([pk('duo', ['cherry', 'velvet'])], IN).subtotal, 29.99);
-  assert.equal(us([pk('trio', ['cherry', 'velvet', 'coco'])], IN).subtotal, 37.99);
-  assert.equal(us([pk('elella', ['cherry', 'velvet', 'coco', 'eclipse', 'tobacco'])], IN).subtotal, 56.99);
+  assert.equal(us([one('cherry', 1)], IN).subtotal, 14.99);
+  assert.equal(us([pk('duo', ['cherry', 'velvet'])], IN).subtotal, 26.99);
+  assert.equal(us([pk('trio', ['cherry', 'velvet', 'coco'])], IN).subtotal, 33.99);
+  assert.equal(us([pk('elella', ['cherry', 'velvet', 'coco', 'eclipse', 'tobacco'])], IN).subtotal, 52.99);
 });
 
-test('Navidad: descuentos por volumen existentes se conservan; envío igual', () => {
+test('Navidad: volumen coherente (más unidades nunca más caro; sueltas no más baratas que el pack); envío igual', () => {
+  // COP: 3+ y 5+ se mantienen (26.999 / 25.999), aún por debajo de la unidad 29.999
   assert.equal(co([one('cherry', 3)], IN).subtotal, 3 * 26999);
   assert.equal(co([one('cherry', 5)], IN).subtotal, 5 * 25999);
-  assert.equal(us([one('cherry', 3)], IN).subtotal, 50.97);
-  assert.equal(us([one('cherry', 5)], IN).subtotal, 79.95);
+  assert.ok(26999 < 29999 && 25999 < 26999);
+  assert.ok(3 * 26999 > 74999); // 3 sueltas no más baratas que Pack x3
+  assert.ok(5 * 25999 > 119999); // 5 sueltas no más baratas que Pack x5
+  assert.ok(2 * 29999 > 52999); // 2 sueltas no más baratas que Pack x2
+  // USD: 16.99/15.99 quedarían por encima de 14.99; bajan a 13.49 / 12.99
+  assert.equal(us([one('cherry', 3)], IN).subtotal, 40.47);
+  assert.equal(us([one('cherry', 5)], IN).subtotal, 64.95);
+  assert.ok(13.49 < 14.99 && 12.99 < 13.49);
+  assert.ok(3 * 13.49 > 33.99);
+  assert.ok(5 * 12.99 > 52.99);
+  assert.ok(2 * 14.99 > 26.99);
   const o = computeOrder({ items: [one('cherry', 1)], currency: 'COP', shippingZone: 'bogota', city: 'Bogotá', now: IN });
-  assert.equal(o.shipping, 9000); assert.equal(o.total, 34999 + 9000);
+  assert.equal(o.shipping, 9000); assert.equal(o.total, 29999 + 9000);
   const f = computeOrder({ items: [pk('trio', ['cherry', 'velvet', 'coco'])], currency: 'COP', shippingZone: 'bogota', city: 'Bogotá', now: IN });
   assert.equal(f.shipping, 0);
   const m = computeOrder({ items: [one('cherry', 1)], currency: 'COP', shippingZone: 'bogota', city: 'Bogotá', commissionPercent: 5, now: IN });
-  assert.equal(m.commission, 1750); assert.equal(m.total, 34999 + 9000 + 1750);
+  assert.equal(m.commission, 1500); assert.equal(m.total, 29999 + 9000 + 1500);
 });
 
 test('Fuera de la ventana: precios normales (antes y después)', () => {
@@ -92,11 +102,11 @@ test('todos los medios de pago cobran el precio de Navidad y vuelven solos al no
   // Durante Navidad
   mock.timers.enable({ apis: ['Date'], now: IN.getTime() });
   let xm; try { xm = await run(); } finally { mock.timers.reset(); }
-  assert.equal(xm.mp.total, 34999 + 1750); assert.equal(xm.prefSum, 34999 + 1750);
-  assert.equal(xm.st.total, 39.98); assert.deepEqual(xm.stripeAmt, [2999, 999]);
-  assert.equal(xm.ppStatus, 200); assert.equal(xm.ppAmt.breakdown.item_total.value, '56.99'); assert.equal(xm.ppAmt.value, '56.99');
-  assert.equal(xm.q.christmas, true); assert.equal(xm.q.subtotal, 34999);
-  assert.equal(xm.nq.total, 34999); assert.equal(xm.zl.total, 16.99);
+  assert.equal(xm.mp.total, 29999 + 1500); assert.equal(xm.prefSum, 29999 + 1500);
+  assert.equal(xm.st.total, 36.98); assert.deepEqual(xm.stripeAmt, [2699, 999]);
+  assert.equal(xm.ppStatus, 200); assert.equal(xm.ppAmt.breakdown.item_total.value, '52.99'); assert.equal(xm.ppAmt.value, '52.99');
+  assert.equal(xm.q.christmas, true); assert.equal(xm.q.subtotal, 29999);
+  assert.equal(xm.nq.total, 29999); assert.equal(xm.zl.total, 14.99);
   // Después del 2 de enero 23:59 (Bogotá)
   mock.timers.enable({ apis: ['Date'], now: at('2027-01-03T00:00:00-05:00').getTime() });
   let nm; try { nm = await run(); } finally { mock.timers.reset(); }
