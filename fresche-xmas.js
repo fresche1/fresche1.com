@@ -26,12 +26,12 @@
 
   if (on) {
     document.documentElement.classList.add('xmas');
-    var href = 'fresche-xmas.css?v=20261204f';
+    var href = 'fresche-xmas.css?v=20261204g';
     document.write('<link rel="stylesheet" href="' + href + '">');
     // Letra festiva (solo las pocas letras que se usan: unos 2 KB)
     document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&text=%20CFHMNacdefhilmoprstvyz&display=swap">');
     // Efectos (nieve, animaciones, sonido): se cargan aparte y sin bloquear la página, solo durante la promoción.
-    var loadFx = function () { var s = document.createElement('script'); s.src = 'fresche-xmas-fx.js?v=20261204f'; s.async = true; document.head.appendChild(s); };
+    var loadFx = function () { var s = document.createElement('script'); s.src = 'fresche-xmas-fx.js?v=20261204g'; s.async = true; document.head.appendChild(s); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadFx); else loadFx();
   }
 
