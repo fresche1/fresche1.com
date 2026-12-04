@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title data-es="Finalizar compra - FRESCHE" data-en="Checkout - FRESCHE">Finalizar compra - FRESCHE</title>
-<script src="fresche-xmas.js?v=20261204b"></script>
+<script src="fresche-xmas.js?v=20261204c"></script>
 <script src="fresche-lang.js?v=20261013"></script>
 <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
@@ -208,7 +208,8 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
   // Precios de presentación (normales o de Navidad según la fecha, ver fresche-xmas.js). Lo que se cobra lo calcula el servidor.
   const FP = window.FRESCHE_PRICES || { xmas: false, unit: { COP: 40000, USD: 19.99 }, reg: { unit: { COP: 40000, USD: 19.99 }, packs: {} }, packs: { duo: { COP: 69999, USD: 34.99 }, trio: { COP: 99999, USD: 44.99 }, elella: { COP: 159999, USD: 69.99 } } };
   const PACKS = { duo: { n: 'Pack Dúo', u: 2, COP: FP.packs.duo.COP, USD: FP.packs.duo.USD }, trio: { n: 'Pack Trío', u: 3, COP: FP.packs.trio.COP, USD: FP.packs.trio.USD }, elella: { n: 'Pack ÉL & ELLA', u: 5, COP: FP.packs.elella.COP, USD: FP.packs.elella.USD } };
-  const TIERS = [{ q: 5, COP: 25999, USD: 15.99 }, { q: 3, COP: 26999, USD: 16.99 }, { q: 1, COP: FP.unit.COP, USD: FP.unit.USD }];
+  const VOL = (FP.volume) || { 5: { COP: 25999, USD: 15.99 }, 3: { COP: 26999, USD: 16.99 } };
+  const TIERS = [{ q: 5, COP: VOL[5].COP, USD: VOL[5].USD }, { q: 3, COP: VOL[3].COP, USD: VOL[3].USD }, { q: 1, COP: FP.unit.COP, USD: FP.unit.USD }];
   const REG_TIERS = [{ q: 5, COP: 25999, USD: 15.99 }, { q: 3, COP: 26999, USD: 16.99 }, { q: 1, COP: FP.reg.unit.COP, USD: FP.reg.unit.USD }];
   const SHIP_CO = { bogota: 9000, central: 13800, longdistance: 21000 }; const SHIP_US = 9.99; const FREE_UNITS = 3;
   const BOG = ['bogota','soacha','chia','cajica','cota','funza','mosquera','madrid','zipaquira','facatativa','tocancipa','tenjo','tabio','subachoque','el rosal','siberia','gachancipa','sopo','la calera','guasca','sesquile','nemocon','bojaca','arbelaez','fusagasuga','girardot'];

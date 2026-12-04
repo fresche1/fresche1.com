@@ -4,12 +4,14 @@ Vigencia: **4 dic 2026 00:00 → 2 ene 2027 23:59:59.999, hora de Colombia (UTC-
 
 | | Normal | Navidad |
 |---|---|---|
-| Unidad (1-2 und.) | $40.000 COP · $19.99 USD | $34.999 COP · $16.99 USD |
-| Pack x2 | $69.999 · $34.99 | $59.999 · $29.99 |
-| Pack x3 | $99.999 · $44.99 | $84.999 · $37.99 |
-| Pack x5 ÉL & ELLA | $159.999 · $69.99 | $129.999 · $56.99 |
+| Unidad (1-2 und.) | $40.000 COP · $19.99 USD | $29.999 COP · $14.99 USD (−25%) |
+| Pack x2 | $69.999 · $34.99 | $52.999 · $26.99 (−24% COP) |
+| Pack x3 | $99.999 · $44.99 | $74.999 · $33.99 (−25%) |
+| Pack x5 ÉL & ELLA | $159.999 · $69.99 | $119.999 · $52.99 (−25%) |
+| 3+ sueltas | $26.999 · $16.99 | $26.999 · $13.49 |
+| 5+ sueltas | $25.999 · $15.99 | $25.999 · $12.99 |
 
-Los descuentos por volumen de piezas sueltas (3+ → $26.999 / $16.99, 5+ → $25.999 / $15.99) y el envío no cambian.
+En COP, los tramos de 3+ y 5+ sueltas se mantienen (siguen por debajo de la unidad navideña). En USD, 16.99 y 15.99 quedarían más caros que la unidad de 14.99, así que durante la ventana bajan a 13.49 y 12.99 (misma proporción que en COP). Comprar más nunca es más caro por unidad, y 3 o 5 sueltas nunca salen más baratas que el pack del mismo tamaño. El envío no cambia.
 
 ## Dónde vive cada cosa
 - **Servidor (cobro real)**: `server/pricing.js` (`CHRISTMAS`, `isChristmas`, `pricingFor`). Mercado Pago, Stripe, PayPal, Nequi/Bancolombia y Zelle pasan todos por `computeOrder`, que elige el precio según la hora del servidor. Pruebas: `server/test/christmas.test.js`.

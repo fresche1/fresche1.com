@@ -7,7 +7,7 @@
   var START = Date.parse('2026-12-04T00:00:00-05:00');
   var END = Date.parse('2027-01-03T00:00:00-05:00'); // exclusivo = 2 de enero 23:59:59.999 (Bogotá)
   var REG = { unit: { COP: 40000, USD: 19.99 }, packs: { duo: { COP: 69999, USD: 34.99 }, trio: { COP: 99999, USD: 44.99 }, elella: { COP: 159999, USD: 69.99 } } };
-  var XM = { unit: { COP: 34999, USD: 16.99 }, packs: { duo: { COP: 59999, USD: 29.99 }, trio: { COP: 84999, USD: 37.99 }, elella: { COP: 129999, USD: 56.99 } } };
+  var XM = { unit: { COP: 29999, USD: 14.99 }, packs: { duo: { COP: 52999, USD: 26.99 }, trio: { COP: 74999, USD: 33.99 }, elella: { COP: 119999, USD: 52.99 } }, volume: { 5: { COP: 25999, USD: 12.99 }, 3: { COP: 26999, USD: 13.49 } } };
 
   // Reloj: el del dispositivo, corregido una vez por sesión con la hora del servidor (cabecera Date), por si
   // el teléfono tiene la hora mal puesta.
@@ -17,7 +17,7 @@
   var on = inWindow(Date.now() + skew);
 
   var P = window.FRESCHE_PRICES = {
-    xmas: on, reg: REG, xm: XM,
+    xmas: on, reg: REG, xm: XM, volume: on && XM.volume ? XM.volume : { 5: { COP: 25999, USD: 15.99 }, 3: { COP: 26999, USD: 16.99 } },
     unit: on ? XM.unit : REG.unit,
     packs: on ? XM.packs : REG.packs,
     // % de descuento (COP, redondeado hacia abajo) sobre el precio normal
@@ -26,12 +26,12 @@
 
   if (on) {
     document.documentElement.classList.add('xmas');
-    var href = 'fresche-xmas.css?v=20261204b';
+    var href = 'fresche-xmas.css?v=20261204c';
     document.write('<link rel="stylesheet" href="' + href + '">');
     // Letra festiva (solo las pocas letras que se usan: unos 2 KB)
     document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&text=%20CFHMNacdefhilmoprstvyz&display=swap">');
     // Efectos (nieve, animaciones, sonido): se cargan aparte y sin bloquear la página, solo durante la promoción.
-    var loadFx = function () { var s = document.createElement('script'); s.src = 'fresche-xmas-fx.js?v=20261204b'; s.async = true; document.head.appendChild(s); };
+    var loadFx = function () { var s = document.createElement('script'); s.src = 'fresche-xmas-fx.js?v=20261204c'; s.async = true; document.head.appendChild(s); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadFx); else loadFx();
   }
 
