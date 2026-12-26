@@ -7,11 +7,11 @@
 <title data-es="Finalizar compra - FRESCHE" data-en="Checkout - FRESCHE">Finalizar compra - FRESCHE</title>
 <script src="fresche-xmas.js?v=20261204i"></script>
 <script src="fresche-lang.js?v=20261013"></script>
-<link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
-<link rel="manifest" href="/site.webmanifest?v=3">
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+<link rel="manifest" href="site.webmanifest?v=3">
 <meta name="theme-color" content="#faf6f0">
 <meta name="apple-mobile-web-app-title" content="FRESCHE">
 <meta name="application-name" content="FRESCHE">
@@ -82,6 +82,13 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
 .qdel svg{width:16px;height:16px}
 .qdel:hover{color:var(--err);border-color:var(--err)}
 .qb:focus-visible,.qdel:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.qacts{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.amz-li{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(184,146,74,.55);border-radius:999px;padding:6px 11px;font-size:.8rem;font-weight:600;color:#7a5f2a;background:#fffdf8;text-decoration:none;white-space:nowrap;transition:.2s}
+.amz-li:hover{border-color:var(--gold);background:#f8efdc;color:#5c461c}
+.amz-li:focus-visible,.amz-foot a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.amz-foot{margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--line);text-align:center;font-size:.84rem;color:var(--mut)}
+.amz-foot a{color:#7a5f2a;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:1px solid rgba(184,146,74,.5)}
+.amz-foot a:hover{color:#5c461c;border-bottom-color:var(--gold)}
 .amt{display:block;text-align:right;line-height:1.2;white-space:nowrap}
 .amt-alt{display:block;text-align:right;font-size:.75rem;color:var(--mut);font-weight:400;margin-top:2px;white-space:nowrap}
 .li-top span:last-child,.tot>div>span:last-child{text-align:right;flex:none;white-space:nowrap}
@@ -110,6 +117,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
       <p class="charge-note" id="chargeNote"></p>
     </div>
     <p class="note" id="shipNote"></p>
+    <p class="amz-foot"><span data-es="¿Estás en EE.UU.?" data-en="Shopping from the US?">¿Estás en EE.UU.?</span> <a href="https://www.amazon.com/dp/B0HX9W68TM" target="_blank" rel="noopener"><span data-es="Cómpralas también en Amazon" data-en="Also available on Amazon">Cómpralas también en Amazon</span> <span aria-hidden="true">↗</span></a></p>
   </section>
 
   <section class="card empty" id="emptyCart" hidden><p><span data-es="Tu carrito está vacío." data-en="Your cart is empty.">Tu carrito está vacío.</span></p><a class="btn" style="display:block;text-decoration:none" href="index.html#productos"><span data-es="Ver productos" data-en="View products">Ver productos</span></a></section>
@@ -308,6 +316,14 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
     return (REG_TIERS.find((t) => singles >= t.q) || REG_TIERS[2])[c] * qty;
   }
 
+  // Amazon (EE.UU.): enlace discreto por crema en el carrito. Los packs no tienen página propia en Amazon.
+  const AMZ = { cherry: 'B0HX7H56H9', velvet: 'B0HX868J11', tobacco: 'B0HX7ZYYGJ', eclipse: 'B0HX83G5R3', coco: 'B0HX7L8V5G' };
+  function amzLink(it) {
+    if (!it || it.type === 'pack' || !AMZ[it.id]) return '';
+    const label = T('Ver en Amazon', 'View on Amazon');
+    return '<a class="amz-li" href="https://www.amazon.com/dp/' + AMZ[it.id] + '" target="_blank" rel="noopener" aria-label="' + esc(label + ': ' + (PRODUCTS[it.id] || '')) + '">' + esc(label) + '<span aria-hidden="true">↗</span></a>';
+  }
+
   function render(q) {
     const c = q.currency;
     const rows = lineRows(q);
@@ -321,7 +337,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
       return '<div class="li li-ed"><div class="li-top"><span>' + esc(trTitle(r.l.title)) + '</span><span>' + was + dualHtml(act, c, alt) + '</span></div>'
       + '<div class="qrow"><div class="qty" role="group" aria-label="' + esc(T('Cantidad', 'Quantity')) + '"><button type="button" class="qb" data-act="dec" data-i="' + r.i + '"' + (r.qty <= 1 ? ' disabled' : '') + ' aria-label="' + esc(T('Disminuir cantidad de ', 'Decrease quantity of ') + trTitle(r.l.title)) + '">−</button>'
       + '<span class="qn" aria-live="polite">' + esc(r.qty) + '</span><button type="button" class="qb" data-act="inc" data-i="' + r.i + '"' + (r.qty >= MAX_QTY ? ' disabled' : '') + ' aria-label="' + esc(T('Aumentar cantidad de ', 'Increase quantity of ') + trTitle(r.l.title)) + '">+</button></div>'
-      + '<button type="button" class="qdel" data-act="del" data-i="' + r.i + '" aria-label="' + esc(T('Eliminar ', 'Remove ') + trTitle(r.l.title)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(T('Eliminar', 'Remove')) + '</button></div></div>';
+      + '<span class="qacts">' + amzLink(it) + '<button type="button" class="qdel" data-act="del" data-i="' + r.i + '" aria-label="' + esc(T('Eliminar ', 'Remove ') + trTitle(r.l.title)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(T('Eliminar', 'Remove')) + '</button></span></div></div>';
     }).join('');
     const altSub = rows.reduce((s, r) => { const it = cart[r.i]; const au = it ? altUnit(it, c) : null; return au == null ? s : s + au * r.qty; }, 0);
     $('tSub').innerHTML = dualHtml(q.subtotal, c, altSub);

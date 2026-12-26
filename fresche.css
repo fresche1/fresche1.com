@@ -107,3 +107,15 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:10px 18px;border-radius:999px;z-index:120;font-size:.9rem}
 @media(max-width:600px){.cur{display:none}.lang button{padding:4px 7px}.nav-act{gap:6px}}
 .xm-only{display:none}
+
+/* Amazon (EE.UU.): un solo boton premium en el hero. Sin precios ni afirmaciones. */
+.btn-amz{display:inline-flex;align-items:center;gap:10px;padding:11px 20px 11px 14px;border-radius:999px;background:linear-gradient(180deg,#26201c,#14100e);color:#f6efe2;border:1px solid rgba(184,146,74,.75);font:600 .9rem Inter,sans-serif;letter-spacing:.02em;text-decoration:none;box-shadow:0 6px 18px rgba(28,23,20,.18),inset 0 1px 0 rgba(233,207,143,.18);transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
+.btn-amz:hover{transform:translateY(-1px);border-color:#e9cf8f;box-shadow:0 10px 24px rgba(28,23,20,.24),0 0 0 3px rgba(184,146,74,.16)}
+.btn-amz:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.btn-amz-mark{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid rgba(233,207,143,.7);color:#e9cf8f;font:600 1rem/1 'Cormorant Garamond',serif;font-style:italic;padding-bottom:2px}
+.btn-amz-arr{color:#e9cf8f;font-size:.95rem;transition:transform .2s}
+.btn-amz:hover .btn-amz-arr{transform:translate(2px,-2px)}
+.cta-row .btn-amz{flex:none}
+html.xmas .btn-amz{background:linear-gradient(180deg,#1d1512,#0e0a08);color:#fbf5e8;border-color:rgba(233,207,143,.8);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(233,207,143,.2)}
+html.xmas .btn-amz:hover{border-color:#f7e7b4;box-shadow:0 12px 28px rgba(0,0,0,.4),0 0 0 3px rgba(233,207,143,.2)}
+@media(max-width:380px){.btn-amz{padding:10px 16px 10px 12px;font-size:.86rem}}
