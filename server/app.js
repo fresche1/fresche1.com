@@ -134,7 +134,8 @@ function rateLimiter({ windowMs, max }) {
 export function createSecurityMonitor({ mailer = null, to = [], logger = console, cooldownMs = 15 * 60 * 1000, now = () => Date.now() } = {}) {
   const state = new Map(); // type -> { lastSent, pending }
   const recipients = (Array.isArray(to) ? to : String(to || '').split(',')).map((e) => String(e).trim()).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
-  async function report(type, detail = {}) {
+  // notify=false: solo registro en logs (intentos ya bloqueados: 401/403/404/410/429…), sin correo.
+  async function report(type, detail = {}, { notify = true } = {}) {
     const t = now();
     const st = state.get(type) || { lastSent: 0, pending: 0 };
     st.pending += 1;
@@ -142,6 +143,7 @@ export function createSecurityMonitor({ mailer = null, to = [], logger = console
     const safe = {};
     for (const [k, v] of Object.entries(detail)) safe[k] = String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 200);
     logger.warn(`[seguridad] ${type}`, JSON.stringify(safe));
+    if (!notify) { st.pending -= 1; return false; }
     if (!mailer || !recipients.length) return false;
     if (st.lastSent && t - st.lastSent < cooldownMs) return false;
     const count = st.pending;
@@ -178,12 +180,15 @@ export function createApp({ config, mp, stripe = null, paypal = null, mailer = n
   app.set('trust proxy', 1); // Render está detrás de un proxy
   app.use(helmet());
   const security = config.securityMonitor || createSecurityMonitor({ mailer, to: config.securityAlertEmail || '', logger, cooldownMs: config.securityAlertCooldownMs });
+  // alert: problema real (monto alterado, error del servidor…) -> correo a SECURITY_ALERT_EMAIL.
+  // blocked: intento que el servidor ya bloqueó -> solo queda en logs, sin correo.
   const alert = (type, detail) => { security.report(type, detail).catch(() => {}); };
+  const blocked = (type, detail) => { security.report(type, detail, { notify: false }).catch(() => {}); };
   const clientInfo = (req) => ({ ip: req.ip, ruta: req.originalUrl?.split('?')[0], origen: req.get('origin') || '', agente: req.get('user-agent') || '' });
 
   app.use((req, _res, next) => {
     const origin = req.get('origin');
-    if (origin && !allowed.includes(origin)) alert('origen_no_permitido', clientInfo(req));
+    if (origin && !allowed.includes(origin)) blocked('origen_no_permitido', clientInfo(req));
     next();
   });
   app.use(cors({
@@ -192,7 +197,7 @@ export function createApp({ config, mp, stripe = null, paypal = null, mailer = n
     credentials: false
   }));
 
-  app.locals.onRateLimited = (req) => alert('limite_de_solicitudes', clientInfo(req));
+  app.locals.onRateLimited = (req) => blocked('limite_de_solicitudes', clientInfo(req));
   const createLimiter = rateLimiter({ windowMs: config.rateLimitWindowMs || 10 * 60 * 1000, max: config.rateLimitMax || 20 });
   const statusLimiter = rateLimiter({ windowMs: 60 * 1000, max: 60 });
 
@@ -204,7 +209,7 @@ export function createApp({ config, mp, stripe = null, paypal = null, mailer = n
     let event;
     try { event = stripe.webhooks.constructEvent(req.body, signature, config.stripeWebhookSecret); } catch (error) {
       logger.error('❌ Firma Stripe inválida:', error.message);
-      alert('firma_stripe_invalida', clientInfo(req));
+      blocked('firma_stripe_invalida', clientInfo(req));
       return res.status(400).send('Firma inválida');
     }
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
@@ -231,7 +236,7 @@ export function createApp({ config, mp, stripe = null, paypal = null, mailer = n
   app.get('/api/test-email', async (req, res) => {
     const token = req.get('x-admin-token') || '';
     if (!config.adminToken || token.length !== config.adminToken.length || !crypto.timingSafeEqual(Buffer.from(token), Buffer.from(config.adminToken))) {
-      alert('token_admin_invalido', clientInfo(req));
+      blocked('token_admin_invalido', clientInfo(req));
       return res.status(404).json({ error: 'No encontrado' });
     }
     if (!mailer) return res.status(500).json({ error: 'Email no configurado' });
@@ -245,7 +250,7 @@ export function createApp({ config, mp, stripe = null, paypal = null, mailer = n
   });
 
   // /api/send-email eliminado: era un relay abierto (cualquiera podía enviar HTML arbitrario a cualquier destinatario).
-  app.post('/api/send-email', (req, res) => { alert('intento_endpoint_deshabilitado', clientInfo(req)); return res.status(410).json({ error: 'Endpoint deshabilitado' }); });
+  app.post('/api/send-email', (req, res) => { blocked('intento_endpoint_deshabilitado', clientInfo(req)); return res.status(410).json({ error: 'Endpoint deshabilitado' }); });
 
   // ---- Mercado Pago: crear preferencia (precios calculados en el servidor) ----
   app.post('/api/create-preference', createLimiter, async (req, res) => {
@@ -314,7 +319,7 @@ export function createApp({ config, mp, stripe = null, paypal = null, mailer = n
     const dataId = req.query['data.id'] ?? req.body?.data?.id;
     const type = req.query.type || req.body?.type || req.query.topic;
     const ok = verifyMercadoPagoSignature({ signatureHeader: req.get('x-signature'), requestId: req.get('x-request-id'), dataId, secret: config.mpWebhookSecret });
-    if (!ok) { logger.warn('⚠️ Webhook MP con firma inválida'); alert('firma_mercadopago_invalida', clientInfo(req)); return res.sendStatus(401); }
+    if (!ok) { logger.warn('⚠️ Webhook MP con firma inválida'); blocked('firma_mercadopago_invalida', clientInfo(req)); return res.sendStatus(401); }
     if (type !== 'payment') return res.sendStatus(200);
     if (!/^\d{1,20}$/.test(String(dataId))) return res.sendStatus(400);
     if (!mp) return res.sendStatus(500);
@@ -521,9 +526,10 @@ export function createApp({ config, mp, stripe = null, paypal = null, mailer = n
   app.use((_req, res) => res.status(404).json({ error: 'No encontrado' }));
 
   app.use((err, _req, res, _next) => {
-    if (err?.type === 'entity.parse.failed') { alert('json_invalido', clientInfo(_req)); return res.status(400).json({ error: 'JSON inválido' }); }
-    if (err?.type === 'entity.too.large') { alert('solicitud_demasiado_grande', clientInfo(_req)); return res.status(413).json({ error: 'Solicitud demasiado grande' }); }
+    if (err?.type === 'entity.parse.failed') { blocked('json_invalido', clientInfo(_req)); return res.status(400).json({ error: 'JSON inválido' }); }
+    if (err?.type === 'entity.too.large') { blocked('solicitud_demasiado_grande', clientInfo(_req)); return res.status(413).json({ error: 'Solicitud demasiado grande' }); }
     logger.error('Error no controlado:', err?.message);
+    alert('error_del_servidor', { ...clientInfo(_req), error: err?.message || '' });
     return res.status(500).json({ error: 'Error interno' });
   });
 

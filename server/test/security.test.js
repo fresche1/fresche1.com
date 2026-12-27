@@ -55,3 +55,25 @@ test('límite de solicitudes genera alerta', async () => {
     assert.ok(events.includes('limite_de_solicitudes'), events.join(','));
   } finally { await s.close(); }
 });
+
+test('intentos bloqueados solo quedan en logs (sin correo); problemas reales sí envían correo', async () => {
+  const sent = [];
+  const logs = [];
+  const logger = { log() {}, warn(...a) { logs.push(a.join(' ')); }, error() {} };
+  const m = createSecurityMonitor({ mailer: { async send(x) { sent.push(x); } }, to: 'info@example.com', logger, cooldownMs: 0 });
+  const s = await startApp({ config: { rateLimitMax: 2, securityMonitor: m } });
+  try {
+    const body = JSON.stringify({ type: 'payment', data: { id: '123456' } });
+    assert.equal((await s.post('/api/mercadopago-webhook?data.id=123456&type=payment', body, sign('123456', 'r', '1', 'wrong-secret'))).status, 401);
+    await s.get('/api/config', { Origin: 'https://evil.example' });
+    assert.equal((await s.post('/api/send-email', {})).status, 410);
+    assert.equal((await s.post('/api/quote', '{no json')).status, 400);
+    for (let i = 0; i < 4; i++) await s.post('/api/manual-order', { method: 'NOPE' });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(sent.length, 0, sent.map((x) => x.subject).join(','));
+    assert.ok(logs.some((l) => l.includes('firma_mercadopago_invalida')));
+    assert.ok(logs.some((l) => l.includes('limite_de_solicitudes')));
+  } finally { await s.close(); }
+  assert.equal(await m.report('monto_mercadopago_no_coincide', { pago: '1' }), true);
+  assert.equal(sent.length, 1);
+});
