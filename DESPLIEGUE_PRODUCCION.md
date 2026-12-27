@@ -16,7 +16,7 @@ Tu backend está corriendo en local (`http://localhost:3001`). Para producción 
    - **Start command**: `npm run dev`
 6. En **Environment**, agrega:
    ```
-   MERCADOPAGO_ACCESS_TOKEN = APP_USR_7014466574855375-010210-a209f4cd8d8718ed8ef5607ee48e724e-3107280610
+   MERCADOPAGO_ACCESS_TOKEN = APP_USR-xxxxxxxx (REDACTADO: token expuesto, debe rotarse)
    ALLOWED_ORIGINS = https://tu-dominio.com,https://www.tu-dominio.com,http://localhost:5500
    ```
 7. Click en **Deploy**.
