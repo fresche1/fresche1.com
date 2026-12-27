@@ -1,0 +1,18 @@
+# GitHub Pages: se reactiva Jekyll SOLO para no publicar archivos internos.
+# Los archivos siguen en el repositorio (Render despliega server/), pero no se sirven en fresche1.com.
+exclude:
+  - "*.md"
+  - "*.txt"
+  - server
+  - tools
+  - images/README.md
+  - "COCO&VAINILLA.jpg"
+  - "CherryMood.jpg"
+  - "ECLIPSE..jpg"
+  - "SWEET TOBACO.jpg"
+  - "VELVET.jpg"
+  - "fresche publicidad.png"
+  - "fresche grinch.mp4"
+  - "fresche pote etiqueta.mp4"
+include:
+  - ".well-known"
