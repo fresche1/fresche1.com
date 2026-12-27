@@ -80,7 +80,8 @@ const app = createApp({
     stripeProductIds: { unit: 'prod_UNwnncIoeJHyB1', duo: 'prod_UNwjRRVqNpodxb', trio: 'prod_UNwkHuK7xakaWH', elella: 'prod_UNwkUUVV3ijlex' },
     paypalReturnBaseUrl: env.PAYPAL_RETURN_BASE_URL || 'https://fresche1.com',
     rateLimitMax: Number(env.RATE_LIMIT_MAX) || 20,
-    orderStoreFile: env.ORDER_STORE_FILE || '' // opcional; en Render sin disco persistente se pierde al reiniciar
+    orderStoreFile: env.ORDER_STORE_FILE || '', // opcional; en Render sin disco persistente se pierde al reiniciar
+    securityAlertEmail: env.SECURITY_ALERT_EMAIL || '' // p. ej. info@jgcteamllc.com; vacío = solo registro en logs
   },
   mp, stripe, paypal, mailer
 });

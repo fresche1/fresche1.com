@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/pricing.test.js test/api.test.js test/notify.test.js test/currency.test.js test/email.test.js test/christmas.test.js",
+    "test": "node --test test/pricing.test.js test/api.test.js test/notify.test.js test/currency.test.js test/email.test.js test/christmas.test.js test/security.test.js",
     "dev": "nodemon server.js",
     "render:emails": "node test/render-owner-emails.js",
     "test:e2e": "node test/e2e-server.js & sleep 1 && python3 test/e2e/e2e_checkout.py"
@@ -16,10 +16,16 @@
     "express": "^4.19.2",
     "helmet": "^8.3.0",
     "mercadopago": "^2.1.0",
-    "resend": "^3.0.0",
+    "resend": "^6.51.2",
     "stripe": "^18.2.1"
   },
   "devDependencies": {
     "nodemon": "^3.0.3"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
